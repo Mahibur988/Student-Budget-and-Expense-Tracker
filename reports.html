@@ -1,9 +1,11 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Spending Reports</title>
+
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -42,6 +44,11 @@
             margin-top: 0;
         }
 
+        .card p {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
         .category {
             margin: 20px 0;
         }
@@ -56,6 +63,7 @@
         .fill {
             height: 100%;
             background: #4285f4;
+            transition: width 0.3s ease;
         }
 
         button {
@@ -65,73 +73,291 @@
             border: none;
             border-radius: 5px;
             cursor: pointer;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #2b65c7;
+        }
+
+        .empty {
+            color: #777;
+            padding: 15px 0;
+        }
+
+        .status {
+            color: #188038;
+            font-weight: bold;
         }
     </style>
 </head>
+
 <body>
 
 <div class="container">
+
     <h1>Spending Reports</h1>
+
     <p>View your spending habits and understand where your money goes.</p>
 
+    <h3 id="monthTitle"></h3>
+
     <div class="summary">
+
         <div class="card">
             <h3>Total Spending</h3>
-            <p id="total">$850.00</p>
+            <p id="total">$0.00</p>
         </div>
 
         <div class="card">
             <h3>Monthly Budget</h3>
-            <p>$1,000.00</p>
+            <p id="budget">$0.00</p>
         </div>
 
         <div class="card">
             <h3>Remaining</h3>
-            <p>$150.00</p>
+            <p id="remaining">$0.00</p>
         </div>
+
     </div>
 
     <h2>Spending by Category</h2>
 
-    <div class="category">
-        <p>Food - $300</p>
-        <div class="bar">
-            <div class="fill" style="width: 35%;"></div>
-        </div>
-    </div>
+    <div id="categoryReports"></div>
 
-    <div class="category">
-        <p>Transportation - $150</p>
-        <div class="bar">
-            <div class="fill" style="width: 18%;"></div>
-        </div>
-    </div>
+    <h3 id="status" class="status"></h3>
 
-    <div class="category">
-        <p>Shopping - $200</p>
-        <div class="bar">
-            <div class="fill" style="width: 24%;"></div>
-        </div>
-    </div>
-
-    <div class="category">
-        <p>Entertainment - $100</p>
-        <div class="bar">
-            <div class="fill" style="width: 12%;"></div>
-        </div>
-    </div>
-
-    <div class="category">
-        <p>Other - $100</p>
-        <div class="bar">
-            <div class="fill" style="width: 12%;"></div>
-        </div>
-    </div>
+    <button onclick="updateReports()">
+        Refresh Reports
+    </button>
 
     <button onclick="window.location.href='index.html'">
         Back to Expense Tracker
     </button>
+
 </div>
+
+<script>
+
+    // Get expenses from localStorage
+    function getExpenses() {
+
+        for (let i = 0; i < localStorage.length; i++) {
+
+            let key = localStorage.key(i);
+
+            try {
+
+                let data = JSON.parse(localStorage.getItem(key));
+
+                if (
+                    Array.isArray(data) &&
+                    data.length > 0 &&
+                    data.some(item =>
+                        item &&
+                        item.amount !== undefined &&
+                        item.category !== undefined
+                    )
+                ) {
+                    return data;
+                }
+
+            } catch (error) {
+                continue;
+            }
+        }
+
+        return [];
+    }
+
+
+    // Check whether an expense belongs to this month
+    function isCurrentMonth(expense) {
+
+        let expenseDate = expense.date || expense.expenseDate;
+
+        // Include records without a date
+        if (!expenseDate) {
+            return true;
+        }
+
+        let date = new Date(expenseDate);
+
+        if (isNaN(date.getTime())) {
+            return false;
+        }
+
+        let today = new Date();
+
+        return (
+            date.getMonth() === today.getMonth() &&
+            date.getFullYear() === today.getFullYear()
+        );
+    }
+
+
+    // Format currency
+    function formatMoney(amount) {
+        return "$" + amount.toFixed(2);
+    }
+
+
+    // Update all reports
+    function updateReports() {
+
+        let expenses = getExpenses();
+
+        let monthlyExpenses = expenses.filter(isCurrentMonth);
+
+        let monthlyBudget =
+            parseFloat(localStorage.getItem("monthlyBudget")) || 0;
+
+        // Calculate total spending
+        let totalSpending = monthlyExpenses.reduce(
+            (total, expense) => {
+                return total + (parseFloat(expense.amount) || 0);
+            },
+            0
+        );
+
+        // Calculate remaining budget
+        let remaining = monthlyBudget - totalSpending;
+
+        // Update summary cards
+        document.getElementById("total").textContent =
+            formatMoney(totalSpending);
+
+        document.getElementById("budget").textContent =
+            formatMoney(monthlyBudget);
+
+        document.getElementById("remaining").textContent =
+            formatMoney(remaining);
+
+        // Display current month
+        document.getElementById("monthTitle").textContent =
+            "Monthly Report: " +
+            new Date().toLocaleString("en-US", {
+                month: "long",
+                year: "numeric"
+            });
+
+        // Calculate category-wise spending
+        let categoryTotals = {};
+
+        monthlyExpenses.forEach(expense => {
+
+            let category = expense.category || "Other";
+
+            let amount = parseFloat(expense.amount) || 0;
+
+            categoryTotals[category] =
+                (categoryTotals[category] || 0) + amount;
+
+        });
+
+        // Display category reports
+        let categoryContainer =
+            document.getElementById("categoryReports");
+
+        categoryContainer.innerHTML = "";
+
+        let categories = Object.entries(categoryTotals)
+            .sort((a, b) => b[1] - a[1]);
+
+        if (categories.length === 0) {
+
+            let message = document.createElement("p");
+
+            message.className = "empty";
+
+            message.textContent =
+                "No expenses recorded for this month yet.";
+
+            categoryContainer.appendChild(message);
+
+        } else {
+
+            categories.forEach(([category, amount]) => {
+
+                let percentage = totalSpending > 0
+                    ? (amount / totalSpending) * 100
+                    : 0;
+
+                let categoryDiv =
+                    document.createElement("div");
+
+                categoryDiv.className = "category";
+
+                let label = document.createElement("p");
+
+                label.textContent =
+                    category + " - " + formatMoney(amount);
+
+                let bar = document.createElement("div");
+
+                bar.className = "bar";
+
+                let fill = document.createElement("div");
+
+                fill.className = "fill";
+
+                fill.style.width = percentage + "%";
+
+                bar.appendChild(fill);
+
+                let percentageLabel =
+                    document.createElement("small");
+
+                percentageLabel.textContent =
+                    percentage.toFixed(1) + "% of total spending";
+
+                categoryDiv.appendChild(label);
+
+                categoryDiv.appendChild(bar);
+
+                categoryDiv.appendChild(percentageLabel);
+
+                categoryContainer.appendChild(categoryDiv);
+
+            });
+
+        }
+
+        // Update budget status
+        let status = document.getElementById("status");
+
+        if (monthlyBudget === 0) {
+
+            status.textContent =
+                "Set your monthly budget to track your remaining balance.";
+
+        } else if (totalSpending > monthlyBudget) {
+
+            status.textContent =
+                "Warning: You have exceeded your monthly budget!";
+
+        } else {
+
+            status.textContent =
+                "You are within your monthly budget.";
+
+        }
+
+    }
+
+
+    // Update reports when another tab changes localStorage
+    window.addEventListener("storage", function() {
+        updateReports();
+    });
+
+
+    // Load reports when page opens
+    window.addEventListener("DOMContentLoaded", function() {
+        updateReports();
+    });
+
+</script>
 
 </body>
 </html>
