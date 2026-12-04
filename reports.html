@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,19 +7,30 @@
     <title>Spending Reports</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
-            background: #f4f4f4;
+            background-image: url("Moonlit%20Campus%20Study%20Desk.png");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
             margin: 0;
-            padding: 20px;
+            padding: 30px;
+            min-height: 100vh;
         }
 
         .container {
-            max-width: 800px;
-            margin: auto;
-            background: white;
+            max-width: 900px;
+            margin: 20px auto;
+            background: rgba(255, 255, 255, 0.90);
             padding: 25px;
-            border-radius: 10px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+            backdrop-filter: blur(5px);
         }
 
         h1 {
@@ -60,7 +72,7 @@
         }
 
         .card {
-            background: #e8f0fe;
+            background: rgba(232, 240, 254, 0.95);
             padding: 20px;
             border-radius: 8px;
             flex: 1;
@@ -115,6 +127,16 @@
         .status {
             color: #188038;
             font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 18px;
+            }
         }
     </style>
 </head>
@@ -197,7 +219,6 @@
 
         let expenseDate = expense.date || expense.expenseDate;
 
-        // Include records without a date
         if (!expenseDate) {
             return true;
         }
