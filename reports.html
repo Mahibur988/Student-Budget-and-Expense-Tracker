@@ -24,6 +24,34 @@
 
         h1 {
             color: #333;
+            text-align: center;
+        }
+
+        /* Navigation Menu */
+        .navigation {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .navigation a {
+            text-decoration: none;
+            color: #2c3e50;
+            background: #eee;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+
+        .navigation a:hover {
+            background: #ddd;
+        }
+
+        .navigation a.active {
+            background: #2e7d32;
+            color: white;
         }
 
         .summary {
@@ -98,6 +126,13 @@
 
     <h1>Spending Reports</h1>
 
+    <!-- Navigation Menu -->
+    <nav class="navigation">
+        <a href="index.html">Expenses</a>
+        <a href="budget.html">Budget</a>
+        <a href="reports.html" class="active">Reports</a>
+    </nav>
+
     <p>View your spending habits and understand where your money goes.</p>
 
     <h3 id="monthTitle"></h3>
@@ -142,34 +177,21 @@
     // Get expenses from localStorage
     function getExpenses() {
 
-        for (let i = 0; i < localStorage.length; i++) {
+        let savedExpenses = localStorage.getItem("expenses");
 
-            let key = localStorage.key(i);
-
-            try {
-
-                let data = JSON.parse(localStorage.getItem(key));
-
-                if (
-                    Array.isArray(data) &&
-                    data.length > 0 &&
-                    data.some(item =>
-                        item &&
-                        item.amount !== undefined &&
-                        item.category !== undefined
-                    )
-                ) {
-                    return data;
-                }
-
-            } catch (error) {
-                continue;
-            }
+        if (!savedExpenses) {
+            return [];
         }
 
-        return [];
-    }
+        try {
+            let expenses = JSON.parse(savedExpenses);
 
+            return Array.isArray(expenses) ? expenses : [];
+
+        } catch (error) {
+            return [];
+        }
+    }
 
     // Check whether an expense belongs to this month
     function isCurrentMonth(expense) {
@@ -195,12 +217,10 @@
         );
     }
 
-
     // Format currency
     function formatMoney(amount) {
         return "$" + amount.toFixed(2);
     }
-
 
     // Update all reports
     function updateReports() {
@@ -345,12 +365,10 @@
 
     }
 
-
     // Update reports when another tab changes localStorage
     window.addEventListener("storage", function() {
         updateReports();
     });
-
 
     // Load reports when page opens
     window.addEventListener("DOMContentLoaded", function() {
