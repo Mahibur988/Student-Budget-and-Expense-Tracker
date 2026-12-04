@@ -1,0 +1,79 @@
+
+name: Student Budget Tracker CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check required project files
+        run: |
+          test -s index.html
+          test -s budget.html
+          test -s reports.html
+          test -s Dockerfile
+          echo "All required project files are present."
+
+      - name: Check inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess
+          import tempfile
+
+          class ScriptParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.in_script = False
+                  self.scripts = []
+                  self.current = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script":
+                      self.in_script = True
+                      self.current = []
+
+              def handle_data(self, data):
+                  if self.in_script:
+                      self.current.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag == "script" and self.in_script:
+                      code = "".join(self.current).strip()
+                      if code:
+                          self.scripts.append(code)
+                      self.in_script = False
+
+          with tempfile.TemporaryDirectory() as temp_dir:
+              for filename in ["index.html", "budget.html", "reports.html"]:
+                  parser = ScriptParser()
+                  parser.feed(Path(filename).read_text(encoding="utf-8"))
+
+                  for number, code in enumerate(parser.scripts, 1):
+                      js_file = Path(temp_dir) / f"check_{number}.js"
+                      js_file.write_text(code, encoding="utf-8")
+                      subprocess.run(
+                          ["node", "--check", str(js_file)],
+                          check=True
+                      )
+
+                  print(f"{filename}: JavaScript syntax check passed.")
+
+          print("All automated smoke checks passed.")
+          PY
