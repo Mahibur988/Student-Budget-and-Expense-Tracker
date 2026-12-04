@@ -7,18 +7,30 @@
     <title>Budget Management</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
-            background: #f4f4f4;
+            background-image: url("Moonlit%20Campus%20Study%20Desk.png");
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            margin: 0;
             padding: 30px;
+            min-height: 100vh;
         }
 
         .container {
             max-width: 700px;
-            margin: auto;
-            background: white;
+            margin: 20px auto;
+            background: rgba(255, 255, 255, 0.90);
             padding: 25px;
-            border-radius: 12px;
+            border-radius: 15px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
+            backdrop-filter: blur(5px);
         }
 
         h1 {
@@ -26,7 +38,7 @@
             color: #2c3e50;
         }
 
-        /* Navigation */
+        /* Navigation Menu */
         .navigation {
             display: flex;
             justify-content: center;
@@ -54,7 +66,7 @@
         }
 
         .budget-card {
-            background: #e8f5e9;
+            background: rgba(232, 245, 233, 0.95);
             padding: 20px;
             margin-bottom: 20px;
             border-radius: 8px;
@@ -100,6 +112,20 @@
         .success {
             color: green;
             font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .container {
+                padding: 18px;
+            }
+
+            input {
+                max-width: 100%;
+            }
         }
     </style>
 </head>
@@ -171,7 +197,9 @@
 
         try {
             let expenses = JSON.parse(savedExpenses);
+
             return Array.isArray(expenses) ? expenses : [];
+
         } catch (error) {
             return [];
         }
