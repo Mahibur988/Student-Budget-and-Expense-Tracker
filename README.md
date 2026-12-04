@@ -175,6 +175,22 @@ The project development included:
 - Descriptive commit messages to document code changes.
 - A GitHub repository to maintain the project history.
 
+  ### Feature Branches and Pull Requests
+
+The project used a feature-branch workflow to organize development.
+
+**Feature branches:**
+- `feature/expense-tracking`
+- `feature/budget-management`
+- `feature/spending-reports`
+
+**Merged Pull Requests:**
+- PR #1: Add expense tracking feature
+- PR #2: Add monthly budget management functionality
+- PR #3: Add spending reports and category analytics
+
+All three feature branches were merged into the main branch through GitHub Pull Requests.
+
 ## ☁️ Cloud Deployment
 
 The application is deployed using Google Cloud Run.
