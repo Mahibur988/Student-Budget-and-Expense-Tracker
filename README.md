@@ -114,3 +114,17 @@ Loras College
 ---
 
 *Student Budget and Expense Tracker — Manage your money wisely!* 💚
+
+---
+
+## 📸 Project Screenshots
+
+### 1. Expenses Page
+![Expenses Page](screenshots/Screenshot%202026-12-04%20142659.png)
+
+### 2. Budget Management Page
+![Budget Page](screenshots/Screenshot%202026-12-04%20142707.png)
+
+### 3. Spending Reports Page
+![Reports Page](screenshots/Screenshot%202026-12-04%20142715.png)
+
