@@ -56,6 +56,36 @@
             color: #2c3e50;
         }
 
+        /* Navigation */
+        .navigation {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .navigation a {
+            text-decoration: none;
+            background: #2e7d32;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .navigation a:hover {
+            background: #1b5e20;
+            transform: translateY(-2px);
+        }
+
+        .navigation a.active {
+            background: #1b5e20;
+            outline: 2px solid #a5d6a7;
+        }
+
+        /* Total Expenses */
         .budget {
             background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
             padding: 30px;
@@ -78,6 +108,7 @@
             margin: 0;
         }
 
+        /* Form */
         form {
             display: flex;
             flex-wrap: wrap;
@@ -117,6 +148,7 @@
             transform: translateY(-1px);
         }
 
+        /* Expense Table */
         table {
             width: 100%;
             border-collapse: collapse;
@@ -170,6 +202,7 @@
             padding: 25px;
         }
 
+        /* Footer */
         .footer {
             text-align: center;
             margin-top: 25px;
@@ -177,7 +210,9 @@
             font-size: 13px;
         }
 
+        /* Mobile Responsive */
         @media (max-width: 600px) {
+
             body {
                 padding: 15px;
                 background-attachment: scroll;
@@ -203,6 +238,14 @@
                 width: 100%;
             }
 
+            .navigation {
+                flex-direction: column;
+            }
+
+            .navigation a {
+                text-align: center;
+            }
+
             table {
                 font-size: 12px;
             }
@@ -211,6 +254,7 @@
                 padding: 8px;
             }
         }
+
     </style>
 </head>
 
@@ -220,11 +264,20 @@
 
     <h1>🎓 Student Budget Tracker</h1>
 
+    <!-- Navigation Menu -->
+    <nav class="navigation">
+        <a href="index.html" class="active">Expenses</a>
+        <a href="budget.html">Budget</a>
+        <a href="reports.html">Reports</a>
+    </nav>
+
+    <!-- Total Expenses -->
     <div class="budget">
         <h2>💰 Total Expenses</h2>
         <h2 id="total">$0.00</h2>
     </div>
 
+    <!-- Add Expense -->
     <h2 id="formTitle">➕ Add Expense</h2>
 
     <form id="expenseForm">
@@ -275,9 +328,11 @@
 
     </form>
 
+    <!-- Expense History -->
     <h2>📊 Expense History</h2>
 
     <table>
+
         <thead>
             <tr>
                 <th>Name</th>
@@ -289,6 +344,7 @@
         </thead>
 
         <tbody id="expenseList"></tbody>
+
     </table>
 
     <div class="footer">
@@ -303,9 +359,10 @@
     const expenseList = document.getElementById("expenseList");
     const totalDisplay = document.getElementById("total");
 
+    // Load saved expenses
     let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
 
-    // Track which expense is being edited
+    // Track editing expense
     let editingIndex = -1;
 
     displayExpenses();
@@ -320,7 +377,13 @@
         const category = document.getElementById("category").value;
         const date = document.getElementById("date").value;
 
-        if (!name || !category || !date || !Number.isFinite(amount) || amount <= 0) {
+        if (
+            !name ||
+            !category ||
+            !date ||
+            !Number.isFinite(amount) ||
+            amount <= 0
+        ) {
             alert("Please enter valid expense information.");
             return;
         }
@@ -334,14 +397,12 @@
 
         if (editingIndex === -1) {
 
-            // Add new expense
             expenses.push(expense);
 
             alert("Expense added successfully!");
 
         } else {
 
-            // Update existing expense
             expenses[editingIndex] = expense;
 
             alert("Expense updated successfully!");
@@ -356,7 +417,6 @@
         expenseForm.reset();
 
     });
-
 
     // Display expenses
     function displayExpenses() {
@@ -389,7 +449,8 @@
             nameCell.textContent = expense.name;
 
             const amountCell = document.createElement("td");
-            amountCell.textContent = "$" + Number(expense.amount).toFixed(2);
+            amountCell.textContent =
+                "$" + Number(expense.amount).toFixed(2);
 
             const categoryCell = document.createElement("td");
             categoryCell.textContent = expense.category;
@@ -401,16 +462,20 @@
 
             // Edit button
             const editButton = document.createElement("button");
+
             editButton.textContent = "Edit";
             editButton.className = "edit-btn";
+
             editButton.onclick = function() {
                 editExpense(index);
             };
 
             // Delete button
             const deleteButton = document.createElement("button");
+
             deleteButton.textContent = "Delete";
             deleteButton.className = "delete-btn";
+
             deleteButton.onclick = function() {
                 deleteExpense(index);
             };
@@ -432,8 +497,7 @@
 
     }
 
-
-    // Edit existing expense
+    // Edit expense
     function editExpense(index) {
 
         const expense = expenses[index];
@@ -462,7 +526,6 @@
 
     }
 
-
     // Cancel editing
     function cancelEdit() {
 
@@ -479,7 +542,6 @@
         document.getElementById("cancelBtn").hidden = true;
 
     }
-
 
     // Delete expense
     function deleteExpense(index) {
@@ -502,8 +564,7 @@
 
     }
 
-
-    // Save expenses to localStorage
+    // Save expenses
     function saveExpenses() {
 
         localStorage.setItem("expenses", JSON.stringify(expenses));
